@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-test-app-distroless
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-test-app-distroless
+  template:
+    metadata:
+      labels:
+        app: go-test-app-distroless
+    spec:
+      containers:
+      - name: go-test-app-distroless
+        image: go-test-app:distroless
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-test-app-distroless-service
+  namespace: default
+spec:
+  selector:
+    app: go-test-app-distroless
+  ports:
+  - protocol: TCP
+    port: 8181
+    targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-test-app-scratch
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-test-app-scratch
+  template:
+    metadata:
+      labels:
+        app: go-test-app-scratch
+    spec:
+      containers:
+      - name: go-test-app-scratch
+        image: go-test-app:scratch
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-test-app-scratch-service
+  namespace: default
+spec:
+  selector:
+    app: go-test-app-scratch
+  ports:
+  - protocol: TCP
+    port: 8282
+    targetPort: 8080
+  type: ClusterIP

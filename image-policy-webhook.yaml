@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-webhook
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: image-webhook
+  template:
+    metadata:
+      labels:
+        app: image-webhook
+    spec:
+      containers:
+      - name: webhook
+        image: image-webhook:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8443
+        volumeMounts:
+        - name: certs
+          mountPath: /certs
+          readOnly: true
+      volumes:
+      - name: certs
+        secret:
+          secretName: image-webhook-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: image-webhook
+  namespace: default
+spec:
+  selector:
+    app: image-webhook
+  ports:
+  - port: 443
+    targetPort: 8443
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: image-policy-webhook
+webhooks:
+- name: image-policy.soboris.net
+  admissionReviewVersions: ["v1"]
+  sideEffects: None
+  failurePolicy: Fail
+  clientConfig:
+    service:
+      name: image-webhook
+      namespace: default
+      path: /validate
+    caBundle: CABUNDLE_PLACEHOLDER
+  rules:
+  - apiGroups: [""]
+    apiVersions: ["v1"]
+    operations: ["CREATE", "UPDATE"]
+    resources: ["pods"]
+  namespaceSelector:
+    matchExpressions:
+    - key: kubernetes.io/metadata.name
+      operator: NotIn
+      values: ["kube-system"]
+  objectSelector:
+    matchExpressions:
+    - key: app
+      operator: NotIn
+      values: ["image-webhook"]

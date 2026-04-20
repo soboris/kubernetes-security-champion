@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mtls-test-client
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mtls-test-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mtls-test-client
+  template:
+    metadata:
+      labels:
+        app: mtls-test-client
+    spec:
+      serviceAccountName: mtls-test-client
+      containers:
+        - name: mtls-test-client
+          image: nicolaka/netshoot
+          command: ["/bin/bash", "-c", "sleep 3600"]
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - mtls-test-server
+            topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mtls-test-server
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mtls-test-server
+spec:
+  selector:
+    app: mtls-test-server
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mtls-test-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mtls-test-server
+  template:
+    metadata:
+      labels:
+        app: mtls-test-server
+    spec:
+      serviceAccountName: mtls-test-server
+      containers:
+        - name: mtls-test-server
+          image: kennethreitz/httpbin
+          ports:
+            - containerPort: 80
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - mtls-test-client
+            topologyKey: kubernetes.io/hostname

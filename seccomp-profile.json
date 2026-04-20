@@ -1,0 +1,23 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+    "architectures": ["SCMP_ARCH_AARCH64", "SCMP_ARCH_X86_64"],
+    "syscalls": [
+        {
+            "names": [
+                "accept", "accept4", "bind", "brk", "capget", "capset", "chdir", "chmod", "chown", "clone", "clone3", "close", "connect",
+                "dup", "dup2", "execve", "exit", "exit_group", "fchmod", "fchown", "fcntl",
+                "fstat", "fstatfs", "futex", "getcwd", "getdents", "getdents64", "getpeername", "getpid",
+                "getppid", "getrandom", "getsockname", "getsockopt", "ioctl", "listen", "lseek",
+                "mmap", "mprotect", "munmap", "newfstatat", "open", "openat", "openat2", "pipe", "pipe2",
+                "prctl", "pread64", "read", "recvfrom", "rt_sigaction", "rt_sigprocmask",
+                "rt_sigreturn", "sendto", "setgid", "setgroups", "setsockopt", "setuid",
+                "readlinkat", "socket", "stat", "statx", "uname", "wait4", "write", "writev"
+            ],
+            "action": "SCMP_ACT_ALLOW"
+        },
+        {
+            "names": ["nanosleep", "clock_nanosleep"],
+            "action": "SCMP_ACT_KILL"
+        }
+    ]
+}

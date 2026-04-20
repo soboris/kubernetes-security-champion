@@ -1,0 +1,8 @@
+customRules:
+  custom-rules.yaml: |
+    - rule: Dangerous Command in Container
+      desc: Detects execution of dangerous commands inside a container
+      condition: evt.type = execve and proc.name in (bash, sh, curl, wget, nc, ncat, nmap, chmod, chown)
+      output: Dangerous command executed in container (proc=%proc.name cmd=%proc.cmdline pod=%k8s.pod.name ns=%k8s.ns.name container=%container.name)
+      priority: WARNING
+      tags: [process, container]

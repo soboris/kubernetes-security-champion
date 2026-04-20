@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: psa-test-pod
+  namespace: psa-ns
+spec:
+  containers:
+  - name: psa-test-container
+    image: nginx
+    securityContext:
+      privileged: false
+      allowPrivilegeEscalation: false

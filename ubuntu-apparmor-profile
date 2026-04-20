@@ -1,0 +1,21 @@
+#include <tunables/global>
+
+profile ubuntu-apparmor-profile flags=(attach_disconnected) {
+  #include <abstractions/base>
+
+  deny /proc/sys/kernel/randomize_va_space w,
+  /proc/sys/kernel/randomize_va_space r,
+
+  # Allow all common BusyBox commands (sh, sleep, ls, etc.)
+  /bin/* rrix,
+  /usr/bin/* rrix,
+  
+  # Allow libraries with memory mapping
+  /lib/** rm,
+  /lib64/** rm,
+  /usr/lib/** rm,
+
+  # Essential for container stdout/stderr
+  /dev/null rw,
+  /dev/tty rw,
+}

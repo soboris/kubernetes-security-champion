@@ -1,0 +1,11 @@
+FROM golang:1.23-alpine AS builder
+WORKDIR /app
+COPY cluster-ns-filter-sample.go .
+RUN go mod init cluster-ns-filter && \
+    go get k8s.io/client-go@v0.32.0 k8s.io/apimachinery@v0.32.0 && \
+    go mod tidy && \
+    go build -o cluster-ns-filter .
+
+FROM alpine:3.21
+COPY --from=builder /app/cluster-ns-filter /cluster-ns-filter
+ENTRYPOINT ["/cluster-ns-filter"]

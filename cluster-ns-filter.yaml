@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cluster-ns-filter
+  namespace: monitoring
+spec:
+  serviceAccountName: cluster-monitor-service
+  restartPolicy: Never
+  containers:
+  - name: cluster-ns-filter
+    image: cluster-ns-filter:latest
+    imagePullPolicy: Never

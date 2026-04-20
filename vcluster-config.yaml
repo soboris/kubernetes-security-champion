@@ -1,0 +1,31 @@
+distro: k8s
+sync:
+  services:
+    enabled: true
+  ingresses:
+    enabled: false
+  storageClasses:
+    enabled: false
+  nodes:
+    enabled: false
+  networkPolicies:
+    enabled: false
+
+components:
+  apiServer:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+  controllerManager:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+  syncer:
+    extraArgs:
+      - --fake-kubelet-ips
+    resources:
+      requests:
+        cpu: 15m
+        memory: 64Mi

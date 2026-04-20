@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: seccomp-unconfined-pod
+  labels:
+    app: seccomp-unconfined
+spec:
+  securityContext:
+    seccompProfile:
+      type: Unconfined
+  containers:
+  - name: seccomp-unconfined
+    image: alpine
+    command: ["/bin/sh"]
+    args: ["-c", "echo 'Pod started with unconfined SECCOMP profile'; sleep 3600"]
+  restartPolicy: Never
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: seccomp-test-pod
+  labels:
+    app: seccomp-test
+spec:
+  securityContext:
+    seccompProfile:
+      type: Localhost
+      localhostProfile: profiles/seccomp-profile.json
+  containers:
+  - name: seccomp-test
+    image: alpine
+    command: ["/bin/sh"]
+    args: ["-c", "echo 'Pod started with custom SECCOMP profile'; sleep 3600"]
+  restartPolicy: Never

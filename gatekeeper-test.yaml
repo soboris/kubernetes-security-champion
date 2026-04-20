@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gatekeeper-test-deployment-with-owner
+  labels:
+    owner: boris
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gatekeeper-test
+  template:
+    metadata:
+      labels:
+        app: gatekeeper-test
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gatekeeper-test-deployment-without-owner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gatekeeper-test
+  template:
+    metadata:
+      labels:
+        app: gatekeeper-test
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - containerPort: 80
